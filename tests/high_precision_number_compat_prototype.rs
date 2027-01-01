@@ -356,18 +356,10 @@ fn invalid_literals_and_division_ties_match_number_rules() {
     let five = session.parse("5").unwrap();
     let neg_five = session.parse("-5").unwrap();
     let two = session.parse("2").unwrap();
-    assert_eq!(
-        session
-            .canonical_display(&session.div_to_places(&five, &two, 0).unwrap())
-            .unwrap(),
-        "3"
-    );
-    assert_eq!(
-        session
-            .canonical_display(&session.div_to_places(&neg_five, &two, 0).unwrap())
-            .unwrap(),
-        "-3"
-    );
+    let q_pos = session.div_to_places(&five, &two, 0).unwrap();
+    let q_neg = session.div_to_places(&neg_five, &two, 0).unwrap();
+    assert_eq!(session.canonical_display(&q_pos).unwrap(), "3");
+    assert_eq!(session.canonical_display(&q_neg).unwrap(), "-3");
 }
 
 #[test]
