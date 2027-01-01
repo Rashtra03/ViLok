@@ -279,3 +279,117 @@ fn session_reports_its_selected_budget_and_remaining_work() {
     assert_eq!(session.work_used(), 4);
     assert_eq!(session.work_remaining(), budget.run_work_budget - 4);
 }
+
+#[test]
+fn widen_and_narrow_respect_lower_bounds_and_narrower_host_budgets() {
+    let mut session = CompatSession::new(PrecisionBudget::high_precision_default()).unwrap();
+    let min_int = session.parse("-9223372036854775808").unwrap();
+    assert_eq!(
+        session.narrow_to_number(&min_int).unwrap(),
+        dec("-9223372036854775808")
+    );
+    let below_min = session.parse("-9223372036854775809").unwrap();
+    assert_eq!(
+        session.narrow_to_number(&below_min),
+        Err(CompatError::NarrowingFailed(DecimalError::LiteralTooSmall))
+    );
+
+    let narrow_digits = PrecisionBudget::custom(
+        Limits {
+            digits: 10,
+            places: 18,
+            work: 100_000,
+        },
+        10,
+        100_000,
+    )
+    .unwrap();
+    let mut digit_limited = CompatSession::new(narrow_digits).unwrap();
+    assert_eq!(
+        digit_limited.widen_number(dec("9223372036854775807")),
+        Err(CompatError::Big(BigError::DigitLimit))
+    );
+
+    let narrow_places = PrecisionBudget::custom(
+        Limits {
+            digits: 37,
+            places: 4,
+            work: 100_000,
+        },
+        4,
+        100_000,
+    )
+    .unwrap();
+    let mut place_limited = CompatSession::new(narrow_places).unwrap();
+    assert_eq!(
+        place_limited.widen_number(dec("0.00001")),
+        Err(CompatError::Big(BigError::PrecisionLimit))
+    );
+}
+
+#[test]
+fn invalid_literals_and_division_ties_match_number_rules() {
+    let mut session = CompatSession::new(PrecisionBudget::compat_number_baseline()).unwrap();
+    for bad in ["", ".5", "5.", "+1", "1e3", " 1", "1 "] {
+        assert!(Decimal::parse(bad).is_err(), "Decimal accepted {bad:?}");
+        assert_eq!(
+            session.parse(bad),
+            Err(CompatError::Big(BigError::InvalidNumber)),
+            "CompatSession accepted {bad:?}"
+        );
+    }
+
+    let one = session.parse("1").unwrap();
+    let neg_one = session.parse("-1").unwrap();
+    let step = session.parse("20000000000").unwrap();
+    let pos_half = session.div_default(&one, &step).unwrap();
+    let neg_half = session.div_default(&neg_one, &step).unwrap();
+    assert_eq!(
+        session.narrow_to_number(&pos_half).unwrap(),
+        dec("0.0000000001")
+    );
+    assert_eq!(
+        session.narrow_to_number(&neg_half).unwrap(),
+        dec("-0.0000000001")
+    );
+
+    let five = session.parse("5").unwrap();
+    let neg_five = session.parse("-5").unwrap();
+    let two = session.parse("2").unwrap();
+    assert_eq!(
+        session
+            .canonical_display(&session.div_to_places(&five, &two, 0).unwrap())
+            .unwrap(),
+        "3"
+    );
+    assert_eq!(
+        session
+            .canonical_display(&session.div_to_places(&neg_five, &two, 0).unwrap())
+            .unwrap(),
+        "-3"
+    );
+}
+
+#[test]
+fn round_to_places_enforces_host_digit_and_place_limits() {
+    let budget = PrecisionBudget::custom(
+        Limits {
+            digits: 8,
+            places: 16,
+            work: 100_000,
+        },
+        4,
+        100_000,
+    )
+    .unwrap();
+    let mut session = CompatSession::new(budget).unwrap();
+    let one = session.parse("1.25").unwrap();
+    assert_eq!(
+        session.round_to_places(&one, 9),
+        Err(CompatError::Big(BigError::DigitLimit))
+    );
+    assert_eq!(
+        session.round_to_places(&one, 17),
+        Err(CompatError::Big(BigError::PrecisionLimit))
+    );
+}

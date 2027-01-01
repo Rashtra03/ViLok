@@ -27,6 +27,7 @@ Everything in this folder is a **proposal** waiting for Sajid, except what [deci
 | [Typed tables](table-source.md) | Approved table columns, ordered rows, checked cell reads and mutations |
 | [Typed dictionaries](bounded-dictionaries.md) | Approved text-key lookup, checked updates and ordered key snapshots |
 | [BigDecimal](big-decimal.md) | Approved separate bounded high-precision decimal kind |
+| [High-precision Number compatibility](high-precision-number-compatibility.md) | Proposal-only compatibility plan and isolated prototype for Issue #204 |
 | [Library extension 1.1.0](library-extension.md) | Eight `math`, `stats` and `text` library functions on with the pure library enabled; sixteen that repeat core wording behind an opt-in feature |
 | [Library catalog 1.2.0](library-catalog-1-2.md) | Thirteen additional approved text, statistics and math calls with the pure library enabled; older aliases remain opt-in |
 | [Program structure](program-structure.md) | Notes, tasks, private names, several files, add-ons |
