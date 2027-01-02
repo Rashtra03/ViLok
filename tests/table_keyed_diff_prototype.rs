@@ -129,25 +129,7 @@ fn capacity_boundaries_fail_cleanly() {
     let b = TableBudget::default();
 
     assert!(diff_tables(&before, &after, "id", b, 3).is_err());
-    assert!(
-        diff_tables(
-            &before,
-            &after,
-            "id",
-            TableBudget { max_bytes: 5, ..b },
-            10,
-        )
-        .is_err()
-    );
-    assert!(
-        diff_tables(
-            &before,
-            &after,
-            "id",
-            TableBudget { max_work: 5, ..b },
-            10,
-        )
-        .is_err()
-    );
+    assert!(diff_tables(&before, &after, "id", TableBudget { max_bytes: 5, ..b }, 10,).is_err());
+    assert!(diff_tables(&before, &after, "id", TableBudget { max_work: 5, ..b }, 10,).is_err());
     assert!(diff_tables(&before, &after, "id", b, 4).is_ok());
 }
