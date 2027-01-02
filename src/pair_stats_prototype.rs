@@ -55,7 +55,7 @@ impl Work {
         Ok(BigDecimal::parse(raw, self.limits)?)
     }
 
-    fn from_decimal(&mut self, d: Decimal) -> Result<BigDecimal, PairStatsError> {
+    fn widen(&mut self, d: Decimal) -> Result<BigDecimal, PairStatsError> {
         self.parse(&d.to_string())
     }
 
@@ -107,8 +107,8 @@ fn accumulate(xs: &[Decimal], ys: &[Decimal], w: &mut Work) -> Result<Sums, Pair
     let mut sum_xy = w.parse("0")?;
 
     for (&dx, &dy) in xs.iter().zip(ys) {
-        let x = w.from_decimal(dx)?;
-        let y = w.from_decimal(dy)?;
+        let x = w.widen(dx)?;
+        let y = w.widen(dy)?;
         sum_x = w.add(&sum_x, &x)?;
         sum_y = w.add(&sum_y, &y)?;
         let xx = w.mul(&x, &x)?;
@@ -146,7 +146,7 @@ fn initial_sqrt_guess(p: &BigDecimal, w: &mut Work) -> Result<BigDecimal, PairSt
     let s = p.to_string();
     w.spend(Some(s.len()))?;
     let half_exp: isize = match s.split_once('.') {
-        Some((whole, frac)) if whole == "0" => {
+        Some(("0", frac)) => {
             let zeros = frac.bytes().take_while(|&b| b == b'0').count();
             -((zeros as isize + 1) / 2)
         }
