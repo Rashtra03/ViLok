@@ -47,13 +47,13 @@ fn scalar(cell: &Cell) -> Result<Scalar<'_>, String> {
     })
 }
 
-fn index_keys(
-    table: &Table,
+fn index_keys<'a>(
+    table: &'a Table,
     key_idx: usize,
     limit: TableBudget,
     work: &mut usize,
     side: &str,
-) -> Result<(Vec<Scalar<'_>>, BTreeMap<Scalar<'_>, usize>), String> {
+) -> Result<(Vec<Scalar<'a>>, BTreeMap<Scalar<'a>, usize>), String> {
     let mut keys = Vec::new();
     keys.try_reserve_exact(table.row_count())
         .map_err(|_| "table diff memory limit exceeded")?;
