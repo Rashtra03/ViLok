@@ -153,15 +153,15 @@ fn duplicate_target_policies_and_exact_decimals() {
 #[test]
 fn near_limit_retained_rows_and_budget_accounting() {
     let mut t = sample_table();
-    // Retained bytes: "coffee"(6)+"2.50"(4)+1 + "tea"(3)+"1.75"(4)+1 = 19 bytes.
+    // Retained bytes: 13 schema + 19 cell = 32 bytes.
     let tight = TableBudget {
-        max_bytes: 20,
+        max_bytes: 33,
         max_cell_bytes: 8,
         max_work: 200,
         ..TableBudget::default()
     };
 
-    // Shrinks row 1 ("coffee" -> "chai", -2) and grows row 2 ("tea" -> "matcha", +3): net 20 bytes.
+    // Shrinks row 1 ("coffee" -> "chai", -2) and grows row 2 ("tea" -> "matcha", +3): net 33 bytes.
     let swap = [
         CellUpdate {
             row: 1,
