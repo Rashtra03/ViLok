@@ -57,9 +57,9 @@ fn extract_keys<'a>(
         out.push(match &row[col_idx] {
             Cell::Text(s) => Key::Text(s),
             Cell::Flag(b) => Key::Flag(*b),
-            Cell::Number(s) => Key::Number(
-                Decimal::parse(s).map_err(|_| "join key is outside Number range")?,
-            ),
+            Cell::Number(s) => {
+                Key::Number(Decimal::parse(s).map_err(|_| "join key is outside Number range")?)
+            }
         });
     }
     Ok(out)

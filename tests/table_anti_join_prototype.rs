@@ -130,7 +130,11 @@ fn incompatible_schemas_and_invalid_number_keys_fail() {
 
 #[test]
 fn budget_stops_leave_inputs_unchanged() {
-    let left = num_text_table("id", "item", &[("1", "alpha"), ("2", "bravo"), ("3", "charlie")]);
+    let left = num_text_table(
+        "id",
+        "item",
+        &[("1", "alpha"), ("2", "bravo"), ("3", "charlie")],
+    );
     let right = num_text_table("id", "name", &[("3", "charlie")]);
     let b = TableBudget::default();
 
